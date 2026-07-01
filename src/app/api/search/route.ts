@@ -65,11 +65,11 @@ export async function GET(request: Request) {
       valCounter++;
     }
 
-    // 3. Gender Filter
+    // 3. Gender Filter (uniform names starting with Maung or Ma)
     if (gender === 'male') {
-      conditions.push(`(student_name LIKE 'မောင်%' OR student_name LIKE 'ဦး%')`);
+      conditions.push(`student_name LIKE 'မောင်%'`);
     } else if (gender === 'female') {
-      conditions.push(`((student_name LIKE 'မ%' AND student_name NOT LIKE 'မောင်%') OR student_name LIKE 'နန်း%' OR student_name LIKE 'ဒေါ်%')`);
+      conditions.push(`(student_name LIKE 'မ%' AND student_name NOT LIKE 'မောင်%')`);
     }
 
     // 4. Distinction Count Filter (accounting for NULL columns representing 0 distinctions)
