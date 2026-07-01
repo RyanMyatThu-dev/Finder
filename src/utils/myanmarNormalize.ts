@@ -5,9 +5,20 @@ import Rabbit from 'rabbit-node';
  */
 export function isZawgyi(text: string): boolean {
   if (!text) return false;
-  // Heuristic checking for Zawgyi specific visual markers
-  const zawgyiRegex = /[\u103b\u103e\u106a\u106b\u108f\u1090\u109b\u109c\u1033]|ေ[က-အ]|ျ[က-အ]/;
-  return zawgyiRegex.test(text);
+
+  // 1. Check for Karen/Shan code point ranges visually hijacked by Zawgyi
+  const zawgyiSpecific = /[\u1033\u1060-\u106b\u1070-\u108f\u1090-\u1097]/;
+  if (zawgyiSpecific.test(text)) return true;
+
+  // 2. Check for vowel 'ေ' at the start of a word/syllable (e.g. start of string or preceded by whitespace)
+  const zawgyiVowel = /(^|\s)ေ[က-အ]/;
+  if (zawgyiVowel.test(text)) return true;
+
+  // 3. Check for medial 'ျ' not preceded by a consonant (violates Unicode grammar)
+  const zawgyiMedial = /(^|[^က-အ])ျ/;
+  if (zawgyiMedial.test(text)) return true;
+
+  return false;
 }
 
 /**
